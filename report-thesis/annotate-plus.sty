@@ -1,36 +1,36 @@
 % =====================================================================
 %  annotate-plus.sty  —  v0.3  (2026-12-05)
 %
-%  Một file tự chứa, gộp tinh túy của hai repo:
+%  One self-contained file combining the best of two repos:
 %   * st--/annotate-equations v0.2.2  (© 2022 ST John, MIT)
-%       → nhúng nguyên văn ở PHẦN A: API \eqnmark/\eqnmarkbox/\annotate/
-%         \annotatetwo, nhớ màu theo node, \mathstrut cao đều, \mathchoice
+%       → embedded verbatim in PART A: the \eqnmark/\eqnmarkbox/\annotate/
+%         \annotatetwo API, per-node color memory, equal-height \mathstrut, \mathchoice
 %   * synercys/annotated_latex_equations  (© Sibin Mohan, MIT)
-%       → các layout viết lại thành lệnh ở PHẦN B: ngoặc chú thích cả cụm
-%         (overbrace nhiều dòng), nhãn đặt tự do, highlight đậm
-%   * Bổ sung: mũi tên cong, khung nhóm, văn bản cùng màu, fix spacing
-%       cho quan hệ, bảng màu Okabe–Ito, nhãn tự xuống dòng / tự đổi phía
-%       để không tràn ra ngoài vùng chữ (cần tikzpagenodes)
+%       → its layouts rewritten as commands in PART B: brace over a group
+%         (multi-line overbrace), freely placed label, dark highlight
+%   * Added: curved arrow, group box, prose in matching color, spacing fix
+%       for relations, Okabe–Ito palette, labels that wrap / switch sides
+%       to stay inside the text area (needs tikzpagenodes)
 %
-%  Không cần cài annotate-equations. Nếu document vẫn \usepackage nó
-%  (trước hoặc sau), PHẦN A tự bỏ qua / package gốc thành no-op.
+%  annotate-equations need not be installed. If a document still loads it
+%  (before or after), PART A steps aside / the original becomes a no-op.
 %
-%  Engine: pdfLaTeX, XeLaTeX, LuaLaTeX. Compile ≥ 2 lần (latexmk).
-%  License: MIT (xem cuối file).
+%  Engines: pdfLaTeX, XeLaTeX, LuaLaTeX. Compile at least twice (latexmk).
+%  License: MIT (see the end of this file).
 % =====================================================================
 \NeedsTeXFormat{LaTeX2e}
 \ProvidesPackage{annotate-plus}[2026/12/05 v0.3 self-contained annotate-equations + annotated_latex_equations]
 
 % =====================================================================
-%  PHẦN A — annotate-equations v0.2.2 (ST John), nhúng nguyên văn
+%  PART A — annotate-equations v0.2.2 (ST John), embedded verbatim
 %  https://github.com/st--/annotate-equations
 % =====================================================================
 \@ifpackageloaded{annotate-equations}{%
   \PackageInfo{annotate-plus}{annotate-equations already loaded, using it}%
   \let\ap@skipcore\relax
 }{}
-% Đánh dấu annotate-equations là đã load để \usepackage{annotate-equations}
-% về sau không định nghĩa lại các lệnh.
+% Mark annotate-equations as loaded, so that a later \usepackage{annotate-equations}
+% does not redefine the commands.
 \expandafter\ifx\csname ver@annotate-equations.sty\endcsname\relax
   \expandafter\xdef\csname ver@annotate-equations.sty\endcsname
     {2023/05/06 v0.2.2 easily annotate equations using TikZ (embedded in annotate-plus)}%
@@ -224,33 +224,33 @@
     \end{tikzpicture}%
     \endgroup% %%% close group again
 }
-\fi % end PHẦN A
+\fi % end of PART A
 
 % =====================================================================
-%  PHẦN B — annotate-plus
+%  PART B — annotate-plus
 % =====================================================================
-\makeatletter % khối lualatex của PHẦN A có \makeatother; bật lại @ cho PHẦN B
-% XeLaTeX không có \pdfstrcmp (PHẦN A dùng nó cho above/below, left/right)
+\makeatletter % PART A's lualatex block ends with \makeatother; re-enable @ for PART B
+% XeLaTeX has no \pdfstrcmp (PART A uses it for above/below, left/right)
 \ifdefined\pdfstrcmp\else
   \RequirePackage{pdftexcmds}\let\pdfstrcmp\pdf@strcmp
 \fi
 \usetikzlibrary{decorations.pathreplacing,calligraphy,fit,positioning}
-\usetikzlibrary{babel}   % an toàn khi dùng chung babel (vietnamese, ...)
+\usetikzlibrary{babel}   % safe together with babel (vietnamese, ...)
 
 % ---------------------------------------------------------------------
-% 0. Bảng màu Okabe–Ito (an toàn cho người mù màu) — tên ngắn, dễ nhớ
+% 0. Okabe–Ito palette (colorblind-safe) — short, memorable names
 % ---------------------------------------------------------------------
 \definecolor{apOrange}   {RGB}{230,159,  0}
 \definecolor{apSky}      {RGB}{ 86,180,233}
 \definecolor{apGreen}    {RGB}{  0,158,115}
-\definecolor{apYellow}   {RGB}{204,170,  0}   % tối hơn bản gốc để đọc được trên nền trắng
+\definecolor{apYellow}   {RGB}{204,170,  0}   % darker than the original so it reads on white
 \definecolor{apBlue}     {RGB}{  0,114,178}
 \definecolor{apVermilion}{RGB}{213, 94,  0}
 \definecolor{apPurple}   {RGB}{204,121,167}
 
 % ---------------------------------------------------------------------
-% 1. Style chung — đổi một chỗ, áp dụng toàn document
-%    (style gốc của annotate-equations vẫn dùng được:
+% 1. Shared styles — change once, applies to the whole document
+%    (the original annotate-equations styles still work:
 %     annotate equations/arrow, annotate equations/text)
 % ---------------------------------------------------------------------
 \tikzset{
@@ -260,25 +260,25 @@
                                 decoration={calligraphic brace, amplitude=5pt}},
   annotate plus/group/.style = {draw, dashed, rounded corners=3pt, inner sep=2pt},
 }
-\newcommand*{\apbracegap}{3pt}     % khoảng cách ngoặc ↔ công thức
-\newcommand*{\aplabelgap}{4pt}     % khoảng cách ngoặc ↔ nhãn
+\newcommand*{\apbracegap}{3pt}     % gap between brace and equation
+\newcommand*{\aplabelgap}{4pt}     % gap between brace and label
 
-% Màu đã gắn với node (do \eqnmark / \eqnmarkbox ghi lại).
+% Color attached to a node (stored by \eqnmark / \eqnmarkbox).
 \newcommand*{\apcolor}[1]{\usevalue{#1}}
 
-% Tên node cục bộ duy nhất cho mỗi lần gọi (dùng chung counter với package gốc)
+% Unique local node name per call (shares the counter with the original package)
 \newcommand*{\ap@newnode}{\stepcounter{eqnannotatenode}\edef\ap@node{apnode\theeqnannotatenode}}
 
 % ---------------------------------------------------------------------
-% 1b. Giữ nhãn trong vùng chữ của trang  (mới)
+% 1b. Keep labels inside the text area of the page  (new)
 %
-%  Mọi nhãn được giới hạn bề rộng theo khoảng trống từ điểm đặt nhãn tới
-%  lề vùng chữ (current page text area của tikzpagenodes):
-%   - nhãn ngắn vừa chỗ: giữ nguyên một dòng như cũ;
-%   - nhãn dài: tự xuống dòng trong bề rộng còn lại;
-%   - \annotate: phía được chọn hẹp hơn \apwrapminwidth mà phía kia rộng
-%     hơn thì nhãn tự đổi sang phía kia.
-%  Tắt: \apwrapfalse (cả tài liệu, hoặc trong một group).
+%  Every label is limited in width by the space between its anchor and
+%  the edge of the text area (current page text area from tikzpagenodes):
+%   - a short label that fits stays on one line, as before;
+%   - a long label wraps within the remaining width;
+%   - \annotate: if the requested side is narrower than \apwrapminwidth and
+%     the other side is wider, the label switches to the other side.
+%  Off: \apwrapfalse (whole document, or inside a group).
 % ---------------------------------------------------------------------
 \newif\ifapwrap
 \IfFileExists{tikzpagenodes.sty}{%
@@ -288,13 +288,13 @@
     labels will not be kept inside the text area}%
   \apwrapfalse
 }
-\newcommand*{\apwrapmargin}{2pt}     % khoảng hở tối thiểu giữa nhãn và lề vùng chữ
-\newcommand*{\apwrapminwidth}{3cm}   % hẹp hơn mức này thì \annotate đổi phía (nếu phía kia rộng hơn)
+\newcommand*{\apwrapmargin}{2pt}     % minimum gap between a label and the text-area edge
+\newcommand*{\apwrapminwidth}{3cm}   % narrower than this, \annotate switches sides (if the other side is wider)
 \newdimen\ap@L \newdimen\ap@R \newdimen\ap@maxw
 \newsavebox\ap@box
 
-% \ap@space{<pgf point>}: \ap@L, \ap@R = khoảng trống từ điểm tới lề trái, lề phải.
-% Gọi bên trong tikzpicture [overlay, remember picture].
+% \ap@space{<pgf point>}: \ap@L, \ap@R = space from the point to the left and right edges.
+% Call inside a tikzpicture [overlay, remember picture].
 \newcommand*{\ap@space}[1]{%
   #1\pgfgetlastxy{\ap@px}{\ap@py}%
   \pgfpointanchor{current page text area}{west}\pgfgetlastxy{\ap@wx}{\ap@wy}%
@@ -304,17 +304,17 @@
   \ifdim\ap@L<1em \ap@L=1em \fi
   \ifdim\ap@R<1em \ap@R=1em \fi
 }
-% Bề rộng tối đa cho nhãn căn giữa tại điểm đó: 2 × min(L, R)
+% Maximum width of a label centered at that point: 2 × min(L, R)
 \newcommand*{\ap@centerwidth}{%
   \ifdim\ap@L<\ap@R \ap@maxw=2\ap@L \else \ap@maxw=2\ap@R \fi}
 
-% \ap@wrap{<l|r|c>}{<text>}: in text ở bề rộng tự nhiên nếu vừa \ap@maxw,
-% nếu không thì xuống dòng trong \ap@maxw. Dùng bên trong nội dung node
-% (font của nhãn đã được áp dụng). \\ vẫn xuống dòng như cũ.
+% \ap@wrap{<l|r|c>}{<text>}: typeset text at its natural width if it fits \ap@maxw,
+% otherwise wrap it within \ap@maxw. Use inside node content
+% (the label font is already active). \\ still breaks lines as before.
 \newcommand{\ap@wrap}[2]{%
   \ifapwrap
     \edef\ap@al{#1}%
-    % trừ padding hai bên của node (inner xsep mặc định .3333em, tính theo font nhãn)
+    % subtract the node padding on both sides (inner xsep, default .3333em in the label font)
     \ap@maxw=\dimexpr\ap@maxw-0.6667em\relax
     \sbox\ap@box{\ap@tab{#2}}%
     \ifdim\wd\ap@box>\ap@maxw
@@ -334,8 +334,8 @@
   \else \begin{tabular}{@{}c@{}}#1\end{tabular}\fi\fi}
 
 % ---------------------------------------------------------------------
-% 1c. \annotate, \annotatetwo của PHẦN A, thêm giữ nhãn trong vùng chữ.
-%     Cú pháp và hình dạng không đổi.
+% 1c. \annotate, \annotatetwo from PART A, plus keeping labels inside the text area.
+%     Syntax and look unchanged.
 % ---------------------------------------------------------------------
 \renewcommand{\annotate}[4][]{%
   \begingroup
@@ -346,7 +346,7 @@
   \def\myEAtext{#4}%
   \colorlet{currentcolor}{.}%
   \def\myEAcolor{\usevalue{\myEAmark}}%
-  % bề rộng tự nhiên của nhãn, đo ngoài tikzpicture (bên trong TikZ đặt \nullfont)
+  % natural width of the label, measured outside tikzpicture (TikZ sets \nullfont inside)
   \ifapwrap\sbox\ap@box{\eqnannotationfont\begin{tabular}{@{}l@{}}#4\end{tabular}}\fi
   \begin{tikzpicture}[overlay,remember picture,>=stealth,nodes={align=left,inner ysep=1pt},<-]
     \ifapwrap
@@ -401,31 +401,31 @@
 }
 
 % ---------------------------------------------------------------------
-% 2. Đánh dấu term  (bổ sung cho \eqnmark / \eqnmarkbox gốc)
+% 2. Marking terms  (in addition to the original \eqnmark / \eqnmarkbox)
 % ---------------------------------------------------------------------
-% \eqnmarkboxdark[màu]{node}{term} — nền đậm (≈ \highlightdark của synercys)
+% \eqnmarkboxdark[color]{node}{term} — dark background (≈ \highlightdark from synercys)
 \newcommand*{\eqnmarkboxdark}[3][currentcolor]{%
   \begingroup\renewcommand{\eqnhighlightshade}{47}\eqnmarkbox[#1]{#2}{#3}\endgroup}
 
-% \eqnmarkrel / \eqnmarkboxrel — cho quan hệ (=, \leq, \approx ...):
-% bọc \mathrel để giữ đúng spacing (known issue của package gốc).
-% (\eqnmarkrel không dùng \fbox như \eqnmark gốc, để khỏi bị thêm padding 2 bên)
+% \eqnmarkrel / \eqnmarkboxrel — for relations (=, \leq, \approx ...):
+% wraps \mathrel to keep the correct spacing (known issue of the original package).
+% (\eqnmarkrel does not use \fbox like the original \eqnmark, so no padding is added on both sides)
 \newcommand*{\eqnmarkrel}[3][currentcolor]{%
   \addvalue{#2}{#1}\mathrel{\tikzmarknode{#2}{{\color{#1}#3}}}}
 \newcommand*{\eqnmarkboxrel}[3][currentcolor]{\mathrel{\eqnmarkbox[#1]{#2}{#3}}}
 
-% \eqnterm{node}{text} — tô văn bản giải thích bằng đúng màu của node
-% (kiểu "colorized equation" của Stuart Riffle / BetterExplained).
+% \eqnterm{node}{text} — color explanatory text with exactly the node's color
+% (the "colorized equation" style of Stuart Riffle / BetterExplained).
 \newcommand*{\eqnterm}[2]{\textcolor{\apcolor{#1}}{#2}}
 
 % ---------------------------------------------------------------------
-% 3. \annotatebrace — ngoặc nhọn chú thích một cụm / cả công thức
-%    (tinh túy của example_overlay.tex bên synercys, nhưng không phải
-%     sửa công thức bằng \overbrace và nhãn được tô màu tự động)
+% 3. \annotatebrace — brace annotating a group / a whole equation
+%    (the essence of synercys' example_overlay.tex, without rewriting
+%     the equation with \overbrace, and with the label colored automatically)
 %
-% \annotatebrace[<tikz opts cho nhãn>]{above|below}{<node đầu>}{<node cuối>}{<nhãn>}
-%   - màu lấy theo <node đầu>; nhãn nhiều dòng: dùng \\
-%   - <node đầu> = <node cuối> → ngoặc cho một term
+% \annotatebrace[<tikz opts for the label>]{above|below}{<first node>}{<last node>}{<label>}
+%   - color follows <first node>; multi-line label: use \\
+%   - <first node> = <last node> → brace over a single term
 % ---------------------------------------------------------------------
 \newcommand{\annotatebrace}[5][]{%
   \begingroup\ap@newnode
@@ -436,7 +436,7 @@
                 \n1={min(\y1,\y2)-\apbracegap} in
         coordinate (\ap@node-a) at (\x2,\n1)
         coordinate (\ap@node-b) at (\x1,\n1);
-      % vẽ từ phải sang trái → ngoặc chĩa xuống
+      % drawn right to left → brace points down
       \draw[annotate plus/brace, color=\apcolor{#3}, pen colour={\apcolor{#3}}] (\ap@node-a) -- (\ap@node-b);
       \coordinate (\ap@node-at) at ($(\ap@node-a)!0.5!(\ap@node-b)+(0,-5pt-\aplabelgap)$);
       \ifapwrap \ap@space{\pgfpointanchor{\ap@node-at}{center}}\ap@centerwidth \fi
@@ -447,7 +447,7 @@
                 \n1={max(\y1,\y2)+\apbracegap} in
         coordinate (\ap@node-a) at (\x1,\n1)
         coordinate (\ap@node-b) at (\x2,\n1);
-      % vẽ từ trái sang phải → ngoặc chĩa lên
+      % drawn left to right → brace points up
       \draw[annotate plus/brace, color=\apcolor{#3}, pen colour={\apcolor{#3}}] (\ap@node-a) -- (\ap@node-b);
       \coordinate (\ap@node-at) at ($(\ap@node-a)!0.5!(\ap@node-b)+(0,5pt+\aplabelgap)$);
       \ifapwrap \ap@space{\pgfpointanchor{\ap@node-at}{center}}\ap@centerwidth \fi
@@ -459,12 +459,12 @@
 }
 
 % ---------------------------------------------------------------------
-% 4. \annotateat — nhãn đặt tự do theo offset, mũi tên gấp khúc tự nối
-%    (tinh túy của synercys: \path (x.north) ++(dx,dy) node ... |- ...
-%     — cho phép đưa nhãn sang hẳn bên kia để tránh chồng chéo)
+% 4. \annotateat — label at a free offset, elbow arrow connected automatically
+%    (the essence of synercys: \path (x.north) ++(dx,dy) node ... |- ...
+%     — lets the label move to the far side to avoid overlaps)
 %
-% \annotateat[<tikz opts cho nhãn>]{<node>}{<anchor>}{<dx,dy>}{<nhãn>}
-%   ví dụ: \annotateat{lmax}{south}{-2.5cm,-1.6em}{kích thước tối đa}
+% \annotateat[<tikz opts for the label>]{<node>}{<anchor>}{<dx,dy>}{<label>}
+%   example: \annotateat{lmax}{south}{-2.5cm,-1.6em}{maximum size}
 % ---------------------------------------------------------------------
 \newcommand{\annotateat}[5][]{%
   \begingroup\ap@newnode
@@ -480,10 +480,10 @@
 }
 
 % ---------------------------------------------------------------------
-% 5. \annotatecurve — mũi tên cong từ nhãn đặt tự do  (mới)
+% 5. \annotatecurve — curved arrow from a freely placed label  (new)
 %
-% \annotatecurve[<kiểu cong>]{<node>}{<anchor>}{<dx,dy>}{<nhãn>}
-%   mặc định [bend left=30]; có thể truyền [bend right], [out=90,in=0] ...
+% \annotatecurve[<bend>]{<node>}{<anchor>}{<dx,dy>}{<label>}
+%   default [bend left=30]; [bend right], [out=90,in=0] ... also work
 % ---------------------------------------------------------------------
 \newcommand{\annotatecurve}[5][bend left=30]{%
   \begingroup\ap@newnode
@@ -499,9 +499,9 @@
 }
 
 % ---------------------------------------------------------------------
-% 6. \annotategroup — khung nét đứt bao nhiều term + một nhãn  (mới)
+% 6. \annotategroup — dashed box around several terms + one label  (new)
 %
-% \annotategroup[<màu>]{<node1,node2,...>}{above|below|left|right}{<nhãn>}
+% \annotategroup[<color>]{<node1,node2,...>}{above|below|left|right}{<label>}
 % ---------------------------------------------------------------------
 \newcommand{\annotategroup}[4][gray]{%
   \begingroup\ap@newnode
@@ -527,9 +527,9 @@
 
 % =====================================================================
 %  MIT License
-%  Copyright (c) 2022 ST John (PHẦN A, annotate-equations)
+%  Copyright (c) 2022 ST John (PART A, annotate-equations)
 %  Copyright (c) Sibin Mohan (layout ideas, annotated_latex_equations)
-%  Copyright (c) 2026 Nguyen Huu Truong (PHẦN B)
+%  Copyright (c) 2026 Nguyen Huu Truong (PART B)
 %
 %  Permission is hereby granted, free of charge, to any person obtaining a
 %  copy of this software and associated documentation files (the

@@ -1,5 +1,5 @@
-# Nguồn duy nhất cho ví dụ trong README / single source for README examples.
-# Mỗi mục vừa là code hiển thị trong README, vừa là code render ảnh (images/<lang>/<name>.png).
+# Single source for the README examples.
+# Each entry is both the code shown in the README and the code rendered to images/<lang>/<name>.png.
 EXAMPLES = {
  "vi": {
 "ex01-quickstart": r"""

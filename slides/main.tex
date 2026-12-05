@@ -22,34 +22,34 @@
 \usepackage{ifthen}
 \usepackage{tikz}
 \usetikzlibrary{arrows.meta, positioning, calc}
-\usepackage{annotate-plus} % tô màu + chú thích từng phần công thức, xem annotate-plus/README.md
+\usepackage{annotate-plus} % color + annotate parts of an equation, see annotate-plus/README.md
 \usepackage{pifont}
 
 %------------------------------------------------------------
-% Thông tin trang tiêu đề
-\title[Tên ngắn] % (tùy chọn) hiện ở footer
+% Title page information
+\title[Tên ngắn] % (optional) shown in the footer
 {\vspace*{1cm}\\\textbf{TÊN ĐỀ TÀI}\\\textbf{Tên đầy đủ của đề tài}\\
 \small{Phụ đề / tên tiếng Việt}}
 
 \subtitle{[Hội nghị / buổi báo cáo] $\cdot$ [Lab]}
 
-\author[Họ tên] % (tùy chọn) hiện ở footer
+\author[Họ tên] % (optional) shown in the footer
 {GVHD: [Học hàm, học vị, họ tên]\\
 Học viên: [Họ tên] - [MSHV]}
 
-\institute[HCMUT] % (tùy chọn)
+\institute[HCMUT] % (optional)
 {
   Faculty of Computer Science and Engineering\\
   Ho Chi Minh City University of Technology\\
   Vietnam National University Ho Chi Minh City
 }
 
-\date[\the\year] % (tùy chọn)
+\date[\the\year] % (optional)
 %------------------------------------------------------------
 
 %------------------------------------------------------------
-% Mục lục ở đầu mỗi section, tô đậm section hiện tại.
-% Xóa khối này nếu không muốn slide mục lục lặp lại.
+% Table of contents at the start of each section, highlighting the current one.
+% Delete this block to drop the repeated table-of-contents slide.
 \AtBeginSection[]
 {
   \begin{frame}
@@ -60,10 +60,10 @@ Học viên: [Họ tên] - [MSHV]}
 %------------------------------------------------------------
 
 \begin{document}
-% Footer chỉ đếm tới hết phần chính (nhãn endmain), không tính slide dự phòng.
+% The footer counts only up to the end of the main part (label endmain), not backup slides.
 \setbeamertemplate{page number in head/foot}{\insertframenumber{} / \pageref{endmain}}
 
-% Nền trang tiêu đề
+% Title page background
 \setbeamertemplate{background canvas}{
 	\includegraphics[width=\paperwidth,height=\paperheight]{images/FrontBackground.pdf}
 }
@@ -71,7 +71,7 @@ Học viên: [Họ tên] - [MSHV]}
 \titlepage
 \end{frame}
 
-% Nền cho các trang còn lại
+% Background for all other slides
 \setbeamertemplate{background canvas}{
 	\includegraphics[width=\paperwidth,height=\paperheight]{images/Background.pdf}
 }
@@ -162,11 +162,11 @@ Nội dung khối.
 \begin{center}
 {\Large \textbf{Cảm ơn quý thầy cô đã lắng nghe!}}
 \end{center}
-    \label{endmain}   % mốc hết phần chính; footer đếm tới đây
+    \label{endmain}   % end of the main part; the footer counts up to here
 \end{frame}
 
 %---------------------------------------------------------
-% Slide dự phòng: đánh số riêng qua \appendix, không tính vào phần chính.
+% Backup slides: numbered separately via \appendix, not counted in the main part.
 \appendix
 
 \begin{frame}

@@ -10,8 +10,8 @@
 \usepackage{tabularx}
 \usepackage{graphicx}
 \usepackage{subcaption}
-\usepackage{rotating} % để xoay bảng ngang
-\usepackage{pifont}   % để dùng dấu tick (✓) và dấu x
+\usepackage{rotating} % rotate wide tables to landscape
+\usepackage{pifont}   % tick (✓) and cross symbols
 
 \usepackage{titletoc}
 \renewcommand{\chaptername}{Chương}
@@ -21,14 +21,14 @@
 
 \newcommand{\tick}{\ding{51}} % ✓
 \newcommand{\ctick}{\raisebox{0pt}[1.8em][1.8em]{\centering\tick}}
-\newcommand{\cross}{\ding{55}} % ✗ (nếu bạn cần dấu X)
+\newcommand{\cross}{\ding{55}} % ✗ (if you need a cross mark)
 
 %% ----- custom style----
 \usepackage{amsmath}
 \usepackage{nccmath}
 \input{settings_custom.tex}
 
-%% ----- định lý, thuật toán (tên tiếng Việt) -----
+%% ----- theorems, algorithms (Vietnamese names) -----
 \usepackage{longtable}
 \usepackage{amsthm}
 \usepackage{algorithm}
@@ -49,7 +49,7 @@
 \newtheorem{remark}{Nhận xét}[chapter]
 \renewcommand{\proofname}{Chứng minh}
 
-% Thêm macro riêng của báo cáo ở đây, ví dụ:
+% Add report-specific macros here, for example:
 % \newcommand{\R}{\mathbb{R}}
 
 \setlength{\textwidth}{160mm} % = 210mm - 30mm - 20mm
@@ -59,7 +59,7 @@
 \setlength{\textheight}{231.9mm} % = 297mm -29.5mm -31.6mm - 14mm (12 to accomodate footline with pagenumber)
 \setlength{\headheight}{16pt}
 
-\usepackage{lmodern} % font toán Latin Modern (chữ thường do \usepackage{times} bên dưới quyết định)
+\usepackage{lmodern} % Latin Modern math fonts (text font is set by \usepackage{times} below)
 \usepackage{setspace} % increase interline spacing slightly
 \setstretch{1.1}
 
@@ -116,14 +116,14 @@
 
 %%%%% CHAPTER HEADER %%%%
 \usepackage{tikz}
-\usepackage{annotate-plus} % tô màu + chú thích từng phần công thức, xem annotate-plus/README.md
+\usepackage{annotate-plus} % color + annotate parts of an equation, see annotate-plus/README.md
 \usetikzlibrary{calc,arrows.meta,decorations.pathreplacing,positioning}
 \usepackage[explicit]{titlesec}
 \newcommand*\chapterlabel{}
 \newcommand{\chapterword}{Chương}
 
 %\renewcommand{\thechapter}{\Roman{chapter}}
-\titleformat{\chapter}[display]  % vị trí như mẫu gốc, không có hộp đen
+\titleformat{\chapter}[display]  % same position as the original layout, no black box
 	{\normalfont\bfseries\Huge} % format of the chapter
 	{\xdef\chapterlabel{\chapterword~\thechapter}}     % the label with "Chương" prefix (xdef for immediate expansion)
  	{0pt} % separation between label and chapter-title
@@ -131,7 +131,7 @@
         \node[yshift=-8.2cm] at (current page.north west)
         {\begin{tikzpicture}[remember picture, overlay]
             \node[anchor=north east,yshift=-7.4cm,xshift=50mm,minimum height=30mm,inner sep=0mm] at (current page.north west)
-            {\parbox[top][30mm][t]{25mm}{\raggedleft $\phantom{\textrm{l}}$\color{black}\mbox{\makebox[35.4mm][r]{\chapterlabel}}}};  % nhãn canh phải tại cùng một vị trí cho "Chương N" và "Phụ lục X"
+            {\parbox[top][30mm][t]{25mm}{\raggedleft $\phantom{\textrm{l}}$\color{black}\mbox{\makebox[35.4mm][r]{\chapterlabel}}}};  % right-aligned at the same position for "Chương N" and "Phụ lục X"
             \node[anchor=north west,yshift=-7.2cm,xshift=67mm,text width=\textwidth,minimum height=30mm,inner sep=0mm] at (current page.north west)
                   {\parbox[top][30mm][t]{\textwidth}{\color{black}#1}};
            \end{tikzpicture}
@@ -269,7 +269,7 @@
     
     \pagestyle{plain}
 
-    % Đưa vào TOC trước khi in TOC để lấy đúng trang bắt đầu
+    % Add to the TOC before printing the TOC to get the correct start page
     \cleardoublepage
     \phantomsection
     \addcontentsline{toc}{chapter}{Mục lục} 
@@ -299,19 +299,19 @@
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \mainmatter
     \pagestyle{fancy}
-    \include{chapter/ch1} % Giới thiệu
+    \include{chapter/ch1} % Introduction
         \newpage
-    \include{chapter/ch2} % Cơ sở lý thuyết và công trình liên quan
+    \include{chapter/ch2} % Background and related work
         \newpage
-    \include{chapter/ch3} % Phương pháp đề xuất
+    \include{chapter/ch3} % Proposed method
         \newpage
-    \include{chapter/ch4} % Thực nghiệm và kết quả
+    \include{chapter/ch4} % Experiments and results
         \newpage
-    \include{chapter/ch5} % Kết luận
+    \include{chapter/ch5} % Conclusion
         \newpage
 
 
-    %% ----- Phụ lục -----
+    %% ----- Appendices -----
     \appendix
     \renewcommand{\chapterword}{Phụ lục}
     \include{appendix/appendixA}
@@ -321,7 +321,7 @@
     \bibliographystyle{references/IEEEtran}
     \bibliography{references/refs}
     \addcontentsline{toc}{chapter}{Tài liệu tham khảo}
-    % \include{frontmatter/profile} % lý lịch trích ngang (luận văn)
+    % \include{frontmatter/profile} % curriculum vitae (thesis only)
 
 
 \end{document}
