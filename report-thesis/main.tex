@@ -6,13 +6,11 @@
 \usepackage[vietnamese=nohyphenation]{hyphsubst} % fix warning when using vietnamese babel
 \usepackage[english, vietnamese]{babel}
 \usepackage{amssymb}
-\usepackage{textcmds}
 \usepackage{tabularray}
 \usepackage{tabularx}
 \usepackage{graphicx}
 \usepackage{subcaption}
 \usepackage{rotating} % để xoay bảng ngang
-\usepackage{amssymb}  % để dùng \checkmark
 \usepackage{pifont}   % để dùng dấu tick (✓) và dấu x
 
 \usepackage{titletoc}
@@ -28,7 +26,6 @@
 %% ----- custom style----
 \usepackage{amsmath}
 \usepackage{nccmath}
-\usepackage{tabularx}
 \input{settings_custom.tex}
 
 %% ----- định lý, thuật toán (tên tiếng Việt) -----
@@ -62,7 +59,7 @@
 \setlength{\textheight}{231.9mm} % = 297mm -29.5mm -31.6mm - 14mm (12 to accomodate footline with pagenumber)
 \setlength{\headheight}{16pt}
 
-\usepackage{lmodern}
+\usepackage{lmodern} % font toán Latin Modern (chữ thường do \usepackage{times} bên dưới quyết định)
 \usepackage{setspace} % increase interline spacing slightly
 \setstretch{1.1}
 
@@ -75,16 +72,6 @@
 \usepackage{url}
 \usepackage{mathtools}
 \newcommand*\mystrut[1]{\vrule width0pt height0pt depth#1\relax}
-
-
-\usepackage{xcolor}
-
-\definecolor{codegreen}{rgb}{0,0.6,0}
-\definecolor{codegray}{rgb}{0.5,0.5,0.5}
-\definecolor{codepurple}{rgb}{0.58,0,0.82}
-\definecolor{backcolour}{rgb}{0.95,0.95,0.92}
-
-
 
 
 %%%%%% start - fancy %%%%%%%%%%%%%%%%%%%%%%%%
@@ -128,7 +115,6 @@
 \makeatother \clearpage{\pagestyle{plain}\cleardoublepage}
 
 %%%%% CHAPTER HEADER %%%%
-\usepackage{color}
 \usepackage{tikz}
 \usepackage{annotate-plus} % tô màu + chú thích từng phần công thức, xem annotate-plus/README.md
 \usetikzlibrary{calc,arrows.meta,decorations.pathreplacing,positioning}
@@ -238,7 +224,6 @@
 \usepackage{lastpage}
 
 %%%%%%%%%%%%% (start) add package %%%%%%%%%%%%%%%
-\usepackage{graphicx}
 \usepackage{cases}
 \usepackage{makecell}
 \usepackage{times}
