@@ -6,7 +6,7 @@
 
 ![Ví dụ: công thức Bayes với bốn nhãn](images/vi/ex01-quickstart.png)
 
-Package là **một file duy nhất** (`annotate-plus.sty`). File này nhúng sẵn [`annotate-equations`](https://github.com/st--/annotate-equations) v0.2.2 của ST John, và thêm các kiểu bố cục lấy từ [`annotated_latex_equations`](https://github.com/synercys/annotated_latex_equations) của Sibin Mohan dưới dạng lệnh dùng lại được. Chỉ cần TikZ và xcolor, hai gói có trong mọi bản TeX Live, MiKTeX và Overleaf.
+Package là **một file duy nhất** (`annotate-plus.sty`). File này nhúng sẵn [`annotate-equations`](https://github.com/st--/annotate-equations) v0.2.2 của ST John, và thêm các kiểu bố cục lấy từ [`annotated_latex_equations`](https://github.com/synercys/annotated_latex_equations) của Sibin Mohan dưới dạng lệnh dùng lại được. Chỉ cần TikZ, xcolor và tikzpagenodes, đều có trong TeX Live, MiKTeX và Overleaf.
 
 ## Mục lục
 
@@ -266,7 +266,30 @@ rồi \eqnterm{sum}{lấy trung bình} các \eqnterm{xn}{điểm mẫu}.
 
 ![annotategroup và eqnterm](images/vi/ex08-group-term.png)
 
-### 4.7 Chọn lệnh nào
+### 4.7 Nhãn dài: tự xuống dòng, không tràn lề
+
+Mọi lệnh chú thích giữ nhãn trong vùng chữ của trang. Không cần thêm tham số nào:
+
+- Nhãn vừa chỗ thì giữ một dòng như cũ.
+- Nhãn dài hơn khoảng trống từ term tới lề thì tự xuống dòng trong khoảng trống đó.
+- Với `\annotate`: nếu phía được chọn (`left`/`right`) hẹp hơn `\apwrapminwidth` (mặc định `3cm`) và phía kia rộng hơn, nhãn tự chuyển sang phía kia.
+- Muốn tự ngắt dòng ở chỗ cụ thể thì vẫn dùng `\\`.
+
+```latex
+\begin{equation*}
+  \eqnmarkbox[apBlue]{ldoc}{\mathcal{L}_{doc} = \mathrm{InfoNCE}(\mathbf{d}, \mathbf{t}_{tgt})},
+  \qquad
+  \eqnmarkbox[apOrange]{lsrc}{\mathcal{L}_{src} = \mathrm{InfoNCE}(\mathbf{s}, \mathbf{t}_{src})}
+\end{equation*}
+\annotate[yshift=1em]{above,left}{ldoc}{căn chỉnh sản phẩm đích (bật ở mọi biến thể có Align)}
+\annotate[yshift=-1em]{below,right}{lsrc}{căn chỉnh sản phẩm nguồn (chỉ có ở biến thể hai lượt)}
+```
+
+![Nhãn dài tự xuống dòng; nét đứt là lề vùng chữ](images/vi/ex10-wrap.png)
+
+Nét đứt trong hình là lề trái và lề phải của vùng chữ (chỉ vẽ để minh họa).
+
+### 4.8 Chọn lệnh nào
 
 | Tình huống | Lệnh |
 |---|---|
@@ -313,6 +336,9 @@ Bảng màu Okabe–Ito có sẵn: người mù màu vẫn phân biệt được
 | Ngoặc | `\tikzset{annotate plus/brace/.append style={decoration={amplitude=7pt}}}` |
 | Khung nhóm | `\tikzset{annotate plus/group/.append style={solid, rounded corners=1pt}}` |
 | Khoảng cách ngoặc ↔ công thức, ngoặc ↔ nhãn | `\renewcommand{\apbracegap}{5pt}`, `\renewcommand{\aplabelgap}{6pt}` |
+| Tắt tự xuống dòng và tự đổi phía (cả tài liệu, hoặc trong một group `{...}`) | `\apwrapfalse` |
+| Khoảng hở tối thiểu giữa nhãn và lề vùng chữ (mặc định `2pt`) | `\renewcommand{\apwrapmargin}{5pt}` |
+| Ngưỡng để `\annotate` đổi phía (mặc định `3cm`) | `\renewcommand{\apwrapminwidth}{4cm}` |
 
 Chỉnh riêng một nhãn thì truyền tùy chọn TikZ vào chính lệnh đó: `\annotate[yshift=2em, text width=4cm]{...}`.
 
@@ -377,6 +403,8 @@ Mỗi thư mục template đã có sẵn bản copy `annotate-plus.sty`. Upload 
 | Nhãn lệch hoặc dồn về góc trang | Mới compile 1 lần | Compile thêm một lần, hoặc dùng `latexmk` |
 | `Package pgf Error: No shape named 'xxx' is known` | Tên node trong lệnh chú thích gõ sai, hoặc lệnh chú thích đặt trước công thức | Kiểm tra lại tên và đặt lệnh sau `\end{equation}` |
 | Nhãn đè lên đoạn văn phía trên hoặc dưới | Overlay không chiếm chỗ | Thêm `\vspace{2em}` trước hoặc sau công thức |
+| Nhãn vẫn tràn ra lề | Nhãn bị dịch bằng `xshift`, hoặc máy thiếu `tikzpagenodes` (log có cảnh báo `tikzpagenodes.sty not found`) | Bỏ `xshift`, hoặc cài `tikzpagenodes` |
+| Nhãn bị ép thành cột hẹp nhiều dòng | Term nằm sát lề và cả hai phía đều hẹp | Dùng `\annotateat` để đặt nhãn ở chỗ rộng hơn, hoặc rút ngắn nhãn |
 | Hai nhãn đè lên nhau | Hai term sát nhau, cùng hướng | Đổi `left`/`right`, `above`/`below`, tăng `yshift`, hoặc dùng `\annotateat` |
 | Khoảng cách quanh `=`, `\leq` sai | Dùng `\eqnmark` cho quan hệ | Dùng `\eqnmarkrel` / `\eqnmarkboxrel` |
 | Chỉ số bị giãn rộng | Padding của box | `\setlength{\fboxsep}{0pt}` trong chỉ số (mục 8) |
@@ -402,6 +430,7 @@ Mỗi thư mục template đã có sẵn bản copy `annotate-plus.sty`. Upload 
 | Mũi tên cong | `\annotatecurve[bend]{tên}{anchor}{dx,dy}{nhãn}` |
 | Khung nhóm | `\annotategroup[màu]{tên1,tên2,...}{above\|below\|left\|right}{nhãn}` |
 | Văn bản cùng màu | `\eqnterm{tên}{văn bản}` |
+| Tắt tự xuống dòng | `\apwrapfalse` |
 | Màu có sẵn | `apBlue`, `apOrange`, `apGreen`, `apVermilion`, `apPurple`, `apSky`, `apYellow` |
 
 ---
@@ -438,4 +467,4 @@ MIT. Toàn văn ở cuối `annotate-plus.sty`.
 |---|---|
 | `\eqnmark`, `\eqnmarkbox`, `\annotate`, `\annotatetwo` | [`annotate-equations`](https://github.com/st--/annotate-equations) v0.2.2, © 2022 ST John, MIT. Nhúng nguyên văn |
 | Kiểu bố cục của `\annotatebrace`, `\annotateat`, `\eqnmarkboxdark` | [`annotated_latex_equations`](https://github.com/synercys/annotated_latex_equations), © Sibin Mohan, MIT. Viết lại thành lệnh |
-| `\annotatecurve`, `\annotategroup`, `\eqnterm`, `\eqnmarkrel`, bảng màu | Mới trong `annotate-plus` |
+| `\annotatecurve`, `\annotategroup`, `\eqnterm`, `\eqnmarkrel`, bảng màu, tự xuống dòng / tự đổi phía | Mới trong `annotate-plus` |

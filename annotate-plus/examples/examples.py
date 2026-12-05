@@ -1,5 +1,5 @@
-# Nguồn duy nhất cho ví dụ trong README / single source for README examples.
-# Mỗi mục vừa là code hiển thị trong README, vừa là code render ảnh (images/<lang>/<name>.png).
+# Single source for the README examples.
+# Each entry is both the code shown in the README and the code rendered to images/<lang>/<name>.png.
 EXAMPLES = {
  "vi": {
 "ex01-quickstart": r"""
@@ -93,6 +93,15 @@ rồi \eqnterm{sum}{lấy trung bình} các \eqnterm{xn}{điểm mẫu}.
 \annotate[yshift=-1em]{below,left}{bad}{\texttt{\textbackslash eqnmark}: sai khoảng cách}
 \annotate[yshift=-1em]{below,right}{good}{\texttt{\textbackslash eqnmarkrel}: đúng khoảng cách}
 """,
+"ex10-wrap": r"""
+\begin{equation*}
+  \eqnmarkbox[apBlue]{ldoc}{\mathcal{L}_{doc} = \mathrm{InfoNCE}(\mathbf{d}, \mathbf{t}_{tgt})},
+  \qquad
+  \eqnmarkbox[apOrange]{lsrc}{\mathcal{L}_{src} = \mathrm{InfoNCE}(\mathbf{s}, \mathbf{t}_{src})}
+\end{equation*}
+\annotate[yshift=1em]{above,left}{ldoc}{căn chỉnh sản phẩm đích (bật ở mọi biến thể có Align)}
+\annotate[yshift=-1em]{below,right}{lsrc}{căn chỉnh sản phẩm nguồn (chỉ có ở biến thể hai lượt)}
+""",
  },
  "en": {
 "ex01-quickstart": r"""
@@ -185,6 +194,15 @@ and \eqnterm{sum}{average} \eqnterm{xn}{the sample points}.
 \end{equation*}
 \annotate[yshift=-1em]{below,left}{bad}{\texttt{\textbackslash eqnmark}: wrong spacing}
 \annotate[yshift=-1em]{below,right}{good}{\texttt{\textbackslash eqnmarkrel}: correct spacing}
+""",
+"ex10-wrap": r"""
+\begin{equation*}
+  \eqnmarkbox[apBlue]{ldoc}{\mathcal{L}_{doc} = \mathrm{InfoNCE}(\mathbf{d}, \mathbf{t}_{tgt})},
+  \qquad
+  \eqnmarkbox[apOrange]{lsrc}{\mathcal{L}_{src} = \mathrm{InfoNCE}(\mathbf{s}, \mathbf{t}_{src})}
+\end{equation*}
+\annotate[yshift=1em]{above,left}{ldoc}{aligns the target product (on in every Align variant)}
+\annotate[yshift=-1em]{below,right}{lsrc}{aligns the source product (two-pass variants only)}
 """,
  },
 }

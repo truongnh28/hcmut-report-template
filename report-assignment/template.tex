@@ -1,6 +1,6 @@
 \documentclass[a4paper]{article}
 
-%% ----- tiếng Việt, trang -----
+%% ----- Vietnamese, page -----
 \usepackage[utf8]{inputenc}
 \usepackage{vntex}
 \usepackage{geometry}
@@ -8,21 +8,21 @@
 \usepackage{lastpage}
 \usepackage{setspace}
 
-%% ----- toán -----
+%% ----- math -----
 \usepackage{amsmath,amssymb,latexsym}
 
-%% ----- bảng, hình -----
+%% ----- tables, figures -----
 \usepackage{graphicx}
 \usepackage{array,tabularx,multirow,hhline}
 \usepackage{caption}
 \usepackage{rotating}
 \usepackage{enumitem}
 
-%% ----- hình vẽ, thuật toán, code -----
+%% ----- drawings, algorithms, code -----
 \usepackage{xcolor}
 \usepackage{tikz}
 \usetikzlibrary{arrows.meta,backgrounds}
-\usepackage{annotate-plus} % tô màu + chú thích từng phần công thức, xem annotate-plus/README.md
+\usepackage{annotate-plus} % color + annotate parts of an equation, see annotate-plus/README.md
 \usepackage{algorithm}
 \usepackage{algpseudocode}
 \usepackage{listings}
@@ -38,7 +38,7 @@
 \AtBeginDocument{\renewcommand*\contentsname{Contents}}
 \AtBeginDocument{\renewcommand*\refname{References}}
 
-%% ----- header / footer HCMUT -----
+%% ----- HCMUT header / footer -----
 \setlength{\headheight}{40pt}
 \pagestyle{fancy}
 \fancyhead{}
@@ -59,7 +59,7 @@
 \renewcommand{\headrulewidth}{0.3pt}
 \renewcommand{\footrulewidth}{0.3pt}
 
-%% ----- mục cấp 4: \subsubsubsection (1.1.1.a) -----
+%% ----- fourth heading level: \subsubsubsection (1.1.1.a) -----
 \setcounter{secnumdepth}{4}
 \setcounter{tocdepth}{3}
 \makeatletter
@@ -71,10 +71,10 @@
                                      {\normalfont\normalsize\bfseries}}
 \newcommand*\l@subsubsubsection{\@dottedtocline{3}{10.0em}{4.1em}}
 \newcommand*{\subsubsubsectionmark}[1]{}
-\def\toclevel@subsubsubsection{4} % mức bookmark cho hyperref
+\def\toclevel@subsubsubsection{4} % bookmark level for hyperref
 \makeatother
 
-%% ----- style cho listings -----
+%% ----- listings style -----
 \definecolor{codegreen}{rgb}{0,0.6,0}
 \definecolor{codegray}{rgb}{0.5,0.5,0.5}
 \definecolor{codepurple}{rgb}{0.58,0,0.82}
@@ -223,7 +223,7 @@ Thuật toán~\ref{alg:sample} là mẫu thuật toán; Listing~\ref{lst:sample}
 \end{algorithmic}
 \end{algorithm}
 
-% listings không đọc được chữ có dấu: code và comment trong lstlisting chỉ dùng ASCII.
+% listings cannot read accented characters: keep code and comments in lstlisting ASCII-only.
 \begin{lstlisting}[language=Python, caption={[Mô tả code]}, label={lst:sample}]
 def solve(data):
     # [description]

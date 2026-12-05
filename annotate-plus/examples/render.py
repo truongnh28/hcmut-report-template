@@ -32,7 +32,12 @@ swatches = "\\begin{tikzpicture}\n" + "\n".join(
 
 env = dict(os.environ, TEXINPUTS=ROOT + os.pathsep)
 for lang, examples in EXAMPLES.items():
-    pages = [f"% ---- {name}\n\\vspace*{{4em}}\n{code.strip()}\n\\vspace{{4em}}\n\\null\\newpage\n"
+    # ex10-wrap: dashed lines mark the edges of the text area (drawn only in the picture, not in the README code)
+    edges = ("\\begin{tikzpicture}[overlay,remember picture]\n"
+             "\\draw[gray!60,dashed] ([yshift=2.2cm]current page text area.west |- ldoc.north) -- ++(0,-4.6cm);\n"
+             "\\draw[gray!60,dashed] ([yshift=2.2cm]current page text area.east |- ldoc.north) -- ++(0,-4.6cm);\n"
+             "\\end{tikzpicture}\n")
+    pages = [f"% ---- {name}\n\\vspace*{{4em}}\n{code.strip()}\n{edges if name == 'ex10-wrap' else ''}\\vspace{{4em}}\n\\null\\newpage\n"
              for name, code in examples.items()]
     pages.append(f"% ---- palette\n{swatches}\\newpage\n")
     job = f"readme-examples-{lang}"
