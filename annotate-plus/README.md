@@ -6,7 +6,7 @@
 
 ![Example: Bayes' rule with four labels](images/en/ex01-quickstart.png)
 
-The package is **a single file** (`annotate-plus.sty`). It embeds [`annotate-equations`](https://github.com/st--/annotate-equations) v0.2.2 by ST John and adds the layouts of [`annotated_latex_equations`](https://github.com/synercys/annotated_latex_equations) by Sibin Mohan as reusable commands. It only needs TikZ and xcolor, which ship with every TeX Live, MiKTeX and Overleaf installation.
+The package is **a single file** (`annotate-plus.sty`). It embeds [`annotate-equations`](https://github.com/st--/annotate-equations) v0.2.2 by ST John and adds the layouts of [`annotated_latex_equations`](https://github.com/synercys/annotated_latex_equations) by Sibin Mohan as reusable commands. It only needs TikZ, xcolor and tikzpagenodes, which ship with TeX Live, MiKTeX and Overleaf.
 
 ## Contents
 
@@ -266,7 +266,30 @@ and \eqnterm{sum}{average} \eqnterm{xn}{the sample points}.
 
 ![annotategroup and eqnterm](images/en/ex08-group-term.png)
 
-### 4.7 Which command to use
+### 4.7 Long labels: automatic wrapping, no margin overflow
+
+Every annotation command keeps its label inside the text area of the page, with no extra argument:
+
+- A label that fits stays on one line, as before.
+- A label longer than the space between the term and the margin wraps within that space.
+- With `\annotate`: if the requested side (`left`/`right`) is narrower than `\apwrapminwidth` (default `3cm`) and the other side is wider, the label switches sides.
+- `\\` still forces a line break where you want one.
+
+```latex
+\begin{equation*}
+  \eqnmarkbox[apBlue]{ldoc}{\mathcal{L}_{doc} = \mathrm{InfoNCE}(\mathbf{d}, \mathbf{t}_{tgt})},
+  \qquad
+  \eqnmarkbox[apOrange]{lsrc}{\mathcal{L}_{src} = \mathrm{InfoNCE}(\mathbf{s}, \mathbf{t}_{src})}
+\end{equation*}
+\annotate[yshift=1em]{above,left}{ldoc}{aligns the target product (on in every Align variant)}
+\annotate[yshift=-1em]{below,right}{lsrc}{aligns the source product (two-pass variants only)}
+```
+
+![Long labels wrap; dashed lines are the text-area edges](images/en/ex10-wrap.png)
+
+The dashed lines in the picture mark the left and right edges of the text area (drawn for illustration only).
+
+### 4.8 Which command to use
 
 | Situation | Command |
 |---|---|
@@ -313,6 +336,9 @@ Put these in the preamble, after `\usepackage{annotate-plus}`. They apply to the
 | Brace | `\tikzset{annotate plus/brace/.append style={decoration={amplitude=7pt}}}` |
 | Group box | `\tikzset{annotate plus/group/.append style={solid, rounded corners=1pt}}` |
 | Gap brace ↔ equation, brace ↔ label | `\renewcommand{\apbracegap}{5pt}`, `\renewcommand{\aplabelgap}{6pt}` |
+| Turn off wrapping and side switching (whole document, or inside a `{...}` group) | `\apwrapfalse` |
+| Minimum gap between a label and the text-area edge (default `2pt`) | `\renewcommand{\apwrapmargin}{5pt}` |
+| Width below which `\annotate` switches sides (default `3cm`) | `\renewcommand{\apwrapminwidth}{4cm}` |
 
 To adjust a single label, pass TikZ options to that command: `\annotate[yshift=2em, text width=4cm]{...}`.
 
@@ -377,6 +403,8 @@ Every template folder already contains a copy of `annotate-plus.sty`. Upload the
 | Labels misplaced or piled up in a page corner | Only one compile so far | Compile once more, or use `latexmk` |
 | `Package pgf Error: No shape named 'xxx' is known` | Node name misspelled in the annotation command, or the command comes before the equation | Check the name and put the command after `\end{equation}` |
 | Labels cover the text above or below | The overlay takes no space | Add `\vspace{2em}` before or after the equation |
+| A label still runs into the margin | The label is moved with `xshift`, or `tikzpagenodes` is missing (the log warns `tikzpagenodes.sty not found`) | Drop the `xshift`, or install `tikzpagenodes` |
+| A label is squeezed into a narrow column | The term sits near the margin and both sides are narrow | Place the label in a wider spot with `\annotateat`, or shorten it |
 | Two labels overlap | Neighboring terms annotated in the same direction | Swap `left`/`right` or `above`/`below`, increase `yshift`, or use `\annotateat` |
 | Wrong spacing around `=`, `\leq` | `\eqnmark` used on a relation | Use `\eqnmarkrel` / `\eqnmarkboxrel` |
 | Index is stretched | Box padding | `\setlength{\fboxsep}{0pt}` inside the index (section 8) |
@@ -402,6 +430,7 @@ Every template folder already contains a copy of `annotate-plus.sty`. Upload the
 | Curved arrow | `\annotatecurve[bend]{name}{anchor}{dx,dy}{label}` |
 | Group box | `\annotategroup[color]{name1,name2,...}{above\|below\|left\|right}{label}` |
 | Matching prose | `\eqnterm{name}{text}` |
+| Turn off wrapping | `\apwrapfalse` |
 | Built-in colors | `apBlue`, `apOrange`, `apGreen`, `apVermilion`, `apPurple`, `apSky`, `apYellow` |
 
 ---
@@ -438,4 +467,4 @@ MIT. Full text at the end of `annotate-plus.sty`.
 |---|---|
 | `\eqnmark`, `\eqnmarkbox`, `\annotate`, `\annotatetwo` | [`annotate-equations`](https://github.com/st--/annotate-equations) v0.2.2, © 2022 ST John, MIT. Embedded verbatim |
 | Layouts behind `\annotatebrace`, `\annotateat`, `\eqnmarkboxdark` | [`annotated_latex_equations`](https://github.com/synercys/annotated_latex_equations), © Sibin Mohan, MIT. Reimplemented as commands |
-| `\annotatecurve`, `\annotategroup`, `\eqnterm`, `\eqnmarkrel`, the palette | New in `annotate-plus` |
+| `\annotatecurve`, `\annotategroup`, `\eqnterm`, `\eqnmarkrel`, the palette, wrapping and side switching | New in `annotate-plus` |

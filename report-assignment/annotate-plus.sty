@@ -1,5 +1,5 @@
 % =====================================================================
-%  annotate-plus.sty  —  v0.2  (2026-12-05)
+%  annotate-plus.sty  —  v0.3  (2026-12-05)
 %
 %  Một file tự chứa, gộp tinh túy của hai repo:
 %   * st--/annotate-equations v0.2.2  (© 2022 ST John, MIT)
@@ -9,7 +9,8 @@
 %       → các layout viết lại thành lệnh ở PHẦN B: ngoặc chú thích cả cụm
 %         (overbrace nhiều dòng), nhãn đặt tự do, highlight đậm
 %   * Bổ sung: mũi tên cong, khung nhóm, văn bản cùng màu, fix spacing
-%       cho quan hệ, bảng màu Okabe–Ito
+%       cho quan hệ, bảng màu Okabe–Ito, nhãn tự xuống dòng / tự đổi phía
+%       để không tràn ra ngoài vùng chữ (cần tikzpagenodes)
 %
 %  Không cần cài annotate-equations. Nếu document vẫn \usepackage nó
 %  (trước hoặc sau), PHẦN A tự bỏ qua / package gốc thành no-op.
@@ -18,7 +19,7 @@
 %  License: MIT (xem cuối file).
 % =====================================================================
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{annotate-plus}[2026/12/05 v0.2 self-contained annotate-equations + annotated_latex_equations]
+\ProvidesPackage{annotate-plus}[2026/12/05 v0.3 self-contained annotate-equations + annotated_latex_equations]
 
 % =====================================================================
 %  PHẦN A — annotate-equations v0.2.2 (ST John), nhúng nguyên văn
@@ -269,6 +270,137 @@
 \newcommand*{\ap@newnode}{\stepcounter{eqnannotatenode}\edef\ap@node{apnode\theeqnannotatenode}}
 
 % ---------------------------------------------------------------------
+% 1b. Giữ nhãn trong vùng chữ của trang  (mới)
+%
+%  Mọi nhãn được giới hạn bề rộng theo khoảng trống từ điểm đặt nhãn tới
+%  lề vùng chữ (current page text area của tikzpagenodes):
+%   - nhãn ngắn vừa chỗ: giữ nguyên một dòng như cũ;
+%   - nhãn dài: tự xuống dòng trong bề rộng còn lại;
+%   - \annotate: phía được chọn hẹp hơn \apwrapminwidth mà phía kia rộng
+%     hơn thì nhãn tự đổi sang phía kia.
+%  Tắt: \apwrapfalse (cả tài liệu, hoặc trong một group).
+% ---------------------------------------------------------------------
+\newif\ifapwrap
+\IfFileExists{tikzpagenodes.sty}{%
+  \RequirePackage{tikzpagenodes}\apwraptrue
+}{%
+  \PackageWarningNoLine{annotate-plus}{tikzpagenodes.sty not found:
+    labels will not be kept inside the text area}%
+  \apwrapfalse
+}
+\newcommand*{\apwrapmargin}{2pt}     % khoảng hở tối thiểu giữa nhãn và lề vùng chữ
+\newcommand*{\apwrapminwidth}{3cm}   % hẹp hơn mức này thì \annotate đổi phía (nếu phía kia rộng hơn)
+\newdimen\ap@L \newdimen\ap@R \newdimen\ap@maxw
+\newsavebox\ap@box
+
+% \ap@space{<pgf point>}: \ap@L, \ap@R = khoảng trống từ điểm tới lề trái, lề phải.
+% Gọi bên trong tikzpicture [overlay, remember picture].
+\newcommand*{\ap@space}[1]{%
+  #1\pgfgetlastxy{\ap@px}{\ap@py}%
+  \pgfpointanchor{current page text area}{west}\pgfgetlastxy{\ap@wx}{\ap@wy}%
+  \pgfpointanchor{current page text area}{east}\pgfgetlastxy{\ap@ex}{\ap@ey}%
+  \ap@L=\dimexpr\ap@px-\ap@wx-\apwrapmargin\relax
+  \ap@R=\dimexpr\ap@ex-\ap@px-\apwrapmargin\relax
+  \ifdim\ap@L<1em \ap@L=1em \fi
+  \ifdim\ap@R<1em \ap@R=1em \fi
+}
+% Bề rộng tối đa cho nhãn căn giữa tại điểm đó: 2 × min(L, R)
+\newcommand*{\ap@centerwidth}{%
+  \ifdim\ap@L<\ap@R \ap@maxw=2\ap@L \else \ap@maxw=2\ap@R \fi}
+
+% \ap@wrap{<l|r|c>}{<text>}: in text ở bề rộng tự nhiên nếu vừa \ap@maxw,
+% nếu không thì xuống dòng trong \ap@maxw. Dùng bên trong nội dung node
+% (font của nhãn đã được áp dụng). \\ vẫn xuống dòng như cũ.
+\newcommand{\ap@wrap}[2]{%
+  \ifapwrap
+    \edef\ap@al{#1}%
+    % trừ padding hai bên của node (inner xsep mặc định .3333em, tính theo font nhãn)
+    \ap@maxw=\dimexpr\ap@maxw-0.6667em\relax
+    \sbox\ap@box{\ap@tab{#2}}%
+    \ifdim\wd\ap@box>\ap@maxw
+      \parbox[b]{\ap@maxw}{%
+        \if l\ap@al\raggedright\else\if r\ap@al\raggedleft\else\centering\fi\fi
+        \let\\\newline #2}%
+    \else
+      \usebox\ap@box
+    \fi
+  \else
+    #2%
+  \fi
+}
+\newcommand{\ap@tab}[1]{%
+  \if l\ap@al \begin{tabular}{@{}l@{}}#1\end{tabular}%
+  \else\if r\ap@al \begin{tabular}{@{}r@{}}#1\end{tabular}%
+  \else \begin{tabular}{@{}c@{}}#1\end{tabular}\fi\fi}
+
+% ---------------------------------------------------------------------
+% 1c. \annotate, \annotatetwo của PHẦN A, thêm giữ nhãn trong vùng chữ.
+%     Cú pháp và hình dạng không đổi.
+% ---------------------------------------------------------------------
+\renewcommand{\annotate}[4][]{%
+  \begingroup
+  \stepcounter{eqnannotatenode}%
+  \pgfkeys{/eqnannotate, #2}%
+  \def\myEAmarks{#3}%
+  \extractfirst\myEAmark\myEAmarks
+  \def\myEAtext{#4}%
+  \colorlet{currentcolor}{.}%
+  \def\myEAcolor{\usevalue{\myEAmark}}%
+  % bề rộng tự nhiên của nhãn, đo ngoài tikzpicture (bên trong TikZ đặt \nullfont)
+  \ifapwrap\sbox\ap@box{\eqnannotationfont\begin{tabular}{@{}l@{}}#4\end{tabular}}\fi
+  \begin{tikzpicture}[overlay,remember picture,>=stealth,nodes={align=left,inner ysep=1pt},<-]
+    \ifapwrap
+      \ap@space{\pgfpointanchor{\myEAmark}{\EAmarkanchor}}%
+      \ifnum\pdfstrcmp{\EAwesteast}{east}=0
+        \ifdim\ap@R<\apwrapminwidth \ifdim\wd\ap@box>\ap@R \ifdim\ap@L>\ap@R
+          \renewcommand\EAwesteast{west}\fi\fi\fi
+      \else
+        \ifdim\ap@L<\apwrapminwidth \ifdim\wd\ap@box>\ap@L \ifdim\ap@R>\ap@L
+          \renewcommand\EAwesteast{east}\fi\fi\fi
+      \fi
+      \ifnum\pdfstrcmp{\EAwesteast}{east}=0 \ap@maxw=\ap@R \else \ap@maxw=\ap@L \fi
+    \fi
+    \def\EAspace{ }%
+    \edef\myEAlabelanchor{\EAlabelanchor\EAspace\EAwesteast}%
+    \def\myEAxshift{\EAxshift{\EAwesteast}}%
+    \node[anchor=\swapNorthSouth{\EAmarkanchor} \swapWestEast{\EAwesteast},
+          color=\myEAcolor!85, annotate equations/text, #1]
+      (\eqnannotateCurrentNode) at (\myEAmark.\EAmarkanchor)
+      {\ap@wrap{\ifnum\pdfstrcmp{\EAwesteast}{east}=0 l\else r\fi}{\myEAtext\eqnannotationstrut}};
+    \foreach \EAmark in \myEAmarks
+      \draw [color=\myEAcolor, annotate equations/arrow] (\EAmark.\EAmarkanchor)
+        |- ([xshift=\myEAxshift,yshift=0.1ex] \eqnannotateCurrentNode.\myEAlabelanchor);
+  \end{tikzpicture}%
+  \endgroup
+}
+
+\renewcommand{\annotatetwo}[5][]{%
+  \begingroup
+  \stepcounter{eqnannotatenode}%
+  \pgfkeys{/eqnannotate, #2}%
+  \def\myEAmarkOne{#3}%
+  \def\myEAmarkTwo{#4}%
+  \colorlet{currentcolor}{.}%
+  \def\myEAtext{#5}%
+  \def\myEAcolor{\usevalue{\myEAmarkOne}}%
+  \begin{tikzpicture}[overlay,remember picture,>=stealth,nodes={align=left,inner ysep=1pt},<-]
+    \coordinate (\eqnannotateCurrentNode-at)
+      at ($(\myEAmarkOne.\EAmarkanchor)!0.5!(\myEAmarkTwo.\EAmarkanchor)$);
+    \ifapwrap
+      \ap@space{\pgfpointanchor{\eqnannotateCurrentNode-at}{center}}\ap@centerwidth
+    \fi
+    \node[anchor=\swapNorthSouth{\EAmarkanchor}, color=\myEAcolor!85,
+          annotate equations/text, #1]
+      (\eqnannotateCurrentNode) at (\eqnannotateCurrentNode-at)
+      {\ap@wrap{c}{\myEAtext\eqnannotationstrut}};
+    \draw [<->,color=\myEAcolor, annotate equations/arrow]
+      (\myEAmarkOne.\EAmarkanchor) |- ([yshift=0.1ex] \eqnannotateCurrentNode.\EAlabelanchor)
+      -| (\myEAmarkTwo.\EAmarkanchor);
+  \end{tikzpicture}%
+  \endgroup
+}
+
+% ---------------------------------------------------------------------
 % 2. Đánh dấu term  (bổ sung cho \eqnmark / \eqnmarkbox gốc)
 % ---------------------------------------------------------------------
 % \eqnmarkboxdark[màu]{node}{term} — nền đậm (≈ \highlightdark của synercys)
@@ -306,8 +438,10 @@
         coordinate (\ap@node-b) at (\x1,\n1);
       % vẽ từ phải sang trái → ngoặc chĩa xuống
       \draw[annotate plus/brace, color=\apcolor{#3}, pen colour={\apcolor{#3}}] (\ap@node-a) -- (\ap@node-b);
+      \coordinate (\ap@node-at) at ($(\ap@node-a)!0.5!(\ap@node-b)+(0,-5pt-\aplabelgap)$);
+      \ifapwrap \ap@space{\pgfpointanchor{\ap@node-at}{center}}\ap@centerwidth \fi
       \node[annotate plus/text, anchor=north, color=\apcolor{#3}!85, #1]
-        at ($(\ap@node-a)!0.5!(\ap@node-b)+(0,-5pt-\aplabelgap)$) {#5\eqnannotationstrut};
+        at (\ap@node-at) {\ap@wrap{c}{#5\eqnannotationstrut}};
     \else
       \path let \p1=(#3.north west), \p2=(#4.north east),
                 \n1={max(\y1,\y2)+\apbracegap} in
@@ -315,8 +449,10 @@
         coordinate (\ap@node-b) at (\x2,\n1);
       % vẽ từ trái sang phải → ngoặc chĩa lên
       \draw[annotate plus/brace, color=\apcolor{#3}, pen colour={\apcolor{#3}}] (\ap@node-a) -- (\ap@node-b);
+      \coordinate (\ap@node-at) at ($(\ap@node-a)!0.5!(\ap@node-b)+(0,5pt+\aplabelgap)$);
+      \ifapwrap \ap@space{\pgfpointanchor{\ap@node-at}{center}}\ap@centerwidth \fi
       \node[annotate plus/text, anchor=south, color=\apcolor{#3}!85, #1]
-        at ($(\ap@node-a)!0.5!(\ap@node-b)+(0,5pt+\aplabelgap)$) {#5\eqnannotationstrut};
+        at (\ap@node-at) {\ap@wrap{c}{#5\eqnannotationstrut}};
     \fi
   \end{tikzpicture}%
   \endgroup
@@ -333,8 +469,10 @@
 \newcommand{\annotateat}[5][]{%
   \begingroup\ap@newnode
   \begin{tikzpicture}[overlay, remember picture]
+    \coordinate (\ap@node-at) at ([shift={(#4)}]#2.#3);
+    \ifapwrap \ap@space{\pgfpointanchor{\ap@node-at}{center}}\ap@centerwidth \fi
     \node[annotate plus/text, color=\apcolor{#2}!85, #1] (\ap@node)
-      at ([shift={(#4)}]#2.#3) {#5\eqnannotationstrut};
+      at (\ap@node-at) {\ap@wrap{c}{#5\eqnannotationstrut}};
     \draw[annotate plus/arrow, <-, color=\apcolor{#2}, annotate equations/arrow]
       (#2.#3) |- (\ap@node);
   \end{tikzpicture}%
@@ -350,8 +488,10 @@
 \newcommand{\annotatecurve}[5][bend left=30]{%
   \begingroup\ap@newnode
   \begin{tikzpicture}[overlay, remember picture]
+    \coordinate (\ap@node-at) at ([shift={(#4)}]#2.#3);
+    \ifapwrap \ap@space{\pgfpointanchor{\ap@node-at}{center}}\ap@centerwidth \fi
     \node[annotate plus/text, color=\apcolor{#2}!85] (\ap@node)
-      at ([shift={(#4)}]#2.#3) {#5\eqnannotationstrut};
+      at (\ap@node-at) {\ap@wrap{c}{#5\eqnannotationstrut}};
     \draw[annotate plus/arrow, color=\apcolor{#2}, annotate equations/arrow]
       (\ap@node) to[#1] (#2.#3);
   \end{tikzpicture}%
@@ -369,7 +509,17 @@
   \foreach \ap@n in {#2} {\xdef\ap@fit{\ap@fit(\ap@n)}}%
   \begin{tikzpicture}[overlay, remember picture]
     \node[annotate plus/group, color=#1, fit=\ap@fit] (\ap@node) {};
-    \node[annotate plus/text, color=#1!85, #3=1pt of \ap@node] {#4\eqnannotationstrut};
+    \ifapwrap
+      \def\ap@side{#3}\def\ap@l{left}\def\ap@r{right}%
+      \ifx\ap@side\ap@l
+        \ap@space{\pgfpointanchor{\ap@node}{west}}\ap@maxw=\ap@L \def\ap@al{r}%
+      \else\ifx\ap@side\ap@r
+        \ap@space{\pgfpointanchor{\ap@node}{east}}\ap@maxw=\ap@R \def\ap@al{l}%
+      \else
+        \ap@space{\pgfpointanchor{\ap@node}{center}}\ap@centerwidth \def\ap@al{c}%
+      \fi\fi
+    \else \def\ap@al{c}\fi
+    \node[annotate plus/text, color=#1!85, #3=1pt of \ap@node] {\ap@wrap{\ap@al}{#4\eqnannotationstrut}};
   \end{tikzpicture}%
   \endgroup
 }
