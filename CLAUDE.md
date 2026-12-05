@@ -28,7 +28,7 @@ Quy tắc khi dùng các template trong repo này để viết báo cáo, slide 
 - **In đậm.** `\textbf` 0 lần trong văn bản chạy. Chỉ dùng cho nhãn trong khung trả lời RQ, tên phần của định nghĩa/định lý. Nghiêng cho thuật ngữ tại chỗ định nghĩa.
 - **Thuật ngữ.** Giải thích ngắn ở lần đầu xuất hiện, kể cả thuật ngữ "ai cũng biết" (lockfile, bootstrap, CVaR, ...).
 - **Tiếng Việt.** Từ tiếng Việt không rõ nghĩa thì giữ tiếng Anh (vd. "harm" thay "tác hại", "task", "commit"). Một khái niệm một từ, nhất quán từ đầu đến cuối. Dịch là dịch sát bản tiếng Anh theo từng mục, không viết lại. Dấu phẩy thập phân trong bản tiếng Việt.
-- **Hình.** Mỗi kết quả chính có một hình; bảng giữ giá trị chính xác, hình kể câu chuyện. Caption 1–2 câu: hình cho thấy gì và đọc thế nào. Công thức viết bằng LaTeX, không chụp ảnh. Hình tiếng Việt và tiếng Anh giống hệt nhau về số.
+- **Hình.** Mỗi kết quả chính có một hình; bảng giữ giá trị chính xác, hình kể câu chuyện. Caption 1–2 câu: hình cho thấy gì và đọc thế nào. Công thức viết bằng LaTeX, không chụp ảnh. Công thức cần giải thích từng thành phần thì dùng `annotate-plus` (đã load sẵn trong mọi template, xem `annotate-plus/README.md`). Hình tiếng Việt và tiếng Anh giống hệt nhau về số.
 - **Làm tự nhiên hơn.** Sửa tay, chỉ đổi nhịp câu, không thêm nghĩa (kiểm tập token và tập số không đổi). Không dùng model "humanizer": đã thử, kết quả không dùng được.
 
 ## Báo cáo dài (`report-thesis/`: thực tập, đề cương, luận văn)

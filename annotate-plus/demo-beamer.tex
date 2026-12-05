@@ -1,0 +1,28 @@
+% Demo Beamer: hiện chú thích lần lượt từng bước với \onslide.
+% Build: latexmk demo-beamer.tex   (XeLaTeX, xem .latexmkrc)
+\documentclass[aspectratio=169]{beamer}
+\usepackage{fontspec}
+\setmainfont{Latin Modern Roman}
+\setsansfont{Latin Modern Sans}
+\usepackage{amsmath}
+\usepackage{annotate-plus}
+
+\begin{document}
+\begin{frame}{Scaled dot-product attention}
+  \centering\Large
+  \vspace{2.5em}
+  \[
+    \mathrm{Attention}(Q,K,V) =
+    \eqnmark[apBlue]{sm}{\mathrm{softmax}}
+    \biggl(
+      \frac{\eqnmarkbox[apOrange]{q}{Q}\,\eqnmarkbox[apOrange]{kt}{K^{\top}}}
+           {\eqnmarkbox[apGreen]{dk}{\sqrt{d_k}}}
+    \eqnmark[apBlue]{rp}{\biggr)}
+    \eqnmarkbox[apPurple]{v}{V}
+  \]
+  \onslide<2->{\annotatetwo[yshift=1.2em]{above}{q}{kt}{độ tương đồng query–key}}
+  \onslide<3->{\annotatecurve[bend left=25]{dk}{east}{2.9cm,-0.6cm}{chống softmax bão hòa\\khi $d_k$ lớn}}
+  \onslide<4->{\annotatebrace{below}{sm}{rp}{trọng số attention}}
+  \onslide<5->{\annotateat{v}{north}{1.4cm,1.4em}{values}}
+\end{frame}
+\end{document}

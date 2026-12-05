@@ -7,6 +7,7 @@ LaTeX templates for reports and slides at the Faculty of Computer Science and En
 | `report-assignment/` | Short report / course assignment (`article`, HCMUT header and footer on every page) | `template.tex` | `template.pdf` |
 | `report-thesis/` | Long report: internship report, thesis proposal, thesis (`book`, Vietnamese, title page with frame, chapter headers) | `main.tex` | `main.pdf` |
 | `slides/` | Beamer slides 16:9, HCMUT background | `main.tex` | `main.pdf` |
+| `annotate-plus/` | Package for coloring and annotating terms of an equation, loaded in all three templates | `demo.tex` | `demo.pdf` |
 
 ## Build
 
@@ -45,3 +46,7 @@ Images/               figures (\graphicspath points here)
 - Edit the title block (`\title`, `\author`, `\institute`) at the top of `main.tex`.
 - The footer counts frames up to the `\label{endmain}` on the last main slide; backup slides after `\appendix` are not counted.
 - A table-of-contents frame appears at the start of each section; remove the `\AtBeginSection` block to turn it off.
+
+## annotate-plus
+
+Every template loads `annotate-plus.sty` (a copy sits in each folder so Overleaf uploads keep working). It colors individual terms of an equation and attaches labels, braces and arrows to them. Commands and examples: [`annotate-plus/README.md`](annotate-plus/README.md). When the package changes, edit `annotate-plus/annotate-plus.sty` and copy it into the three template folders.
