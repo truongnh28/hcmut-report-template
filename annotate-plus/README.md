@@ -1,6 +1,6 @@
 # annotate-plus
 
-Color and annotate individual terms of an equation. Built on [`annotate-equations`](https://github.com/st--/annotate-equations) (ST John) and adds the layouts from [`annotated_latex_equations`](https://github.com/synercys/annotated_latex_equations) (Sibin Mohan) as reusable commands.
+Color and annotate individual terms of an equation. One self-contained file: it embeds [`annotate-equations`](https://github.com/st--/annotate-equations) v0.2.2 (ST John) and adds the layouts from [`annotated_latex_equations`](https://github.com/synercys/annotated_latex_equations) (Sibin Mohan) as reusable commands. No other annotate package needs to be installed; if a document also loads `annotate-equations`, the embedded copy steps aside.
 
 `annotate-plus.sty` is already copied into `report-assignment/`, `report-thesis/` and `slides/` and loaded in each preamble, so every template can use it directly (also on Overleaf, where each folder is uploaded alone).
 
@@ -14,7 +14,7 @@ Build the demos: `latexmk demo.tex` (XeLaTeX, so the demo does not need `vntex`)
 
 ## Commands
 
-From `annotate-equations` (unchanged):
+From `annotate-equations` (embedded unchanged):
 
 | Command | Effect |
 |---|---|
@@ -62,4 +62,4 @@ Labels, arrows and braces take the color of the node they point to. Colorblind-s
 
 ## License
 
-MIT. Depends on `annotate-equations` (MIT, © 2022 ST John, in TeX Live and MiKTeX). Layouts reimplemented from `annotated_latex_equations` (MIT, © Sibin Mohan).
+MIT. Embeds `annotate-equations` v0.2.2 (MIT, © 2022 ST John). Layouts reimplemented from `annotated_latex_equations` (MIT, © Sibin Mohan). Full notice at the end of `annotate-plus.sty`.
