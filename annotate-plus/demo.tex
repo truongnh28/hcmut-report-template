@@ -1,0 +1,153 @@
+% Demo annotate-plus — compile: latexmk -lualatex demo.tex   (hoặc lualatex 2 lần)
+% Dùng pdflatex cũng được nếu bỏ fontspec và viết tiếng Anh / dùng vntex.
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=2.2cm]{geometry}
+\usepackage{fontspec}
+\setmainfont{Latin Modern Roman}
+\setsansfont{Latin Modern Sans}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{wrapfig}
+\usepackage{annotate-plus}
+\usepackage[hidelinks]{hyperref}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.6em}
+
+\newcommand{\lap}{\mathrm{Lap}}
+\newcommand{\src}[1]{\vspace{-0.8em}{\small\sffamily\color{gray}nguồn: #1}\par}
+
+\begin{document}
+
+\begin{center}
+  {\LARGE\bfseries annotate-plus}\\[0.3em]
+  {\large Tinh túy của \texttt{st--/annotate-equations} + \texttt{synercys/annotated\_latex\_equations}}
+\end{center}
+
+% =====================================================================
+\section{Cơ bản: tô màu + nhãn}
+\src{\texttt{st-{}-}}
+
+\verb|\eqnmarkbox|, \verb|\eqnmark|, \verb|\annotate|, \verb|\annotatetwo| giữ nguyên từ package gốc.
+Màu được nhớ theo node, nên nhãn tự lấy đúng màu của term.
+
+\vspace{2.2em}
+\begin{equation*}
+  \eqnmarkbox[apBlue]{post}{P(\theta \mid x)}
+  =
+  \frac{\eqnmarkbox[apVermilion]{lik}{P(x \mid \theta)}\;
+        \eqnmarkbox[apGreen]{prior}{P(\theta)}}
+       {\eqnmark[apPurple]{evid}{P(x)}}
+\end{equation*}
+\annotate[yshift=1em]{above,left}{post}{posterior}
+\annotate[yshift=1em]{above,right}{lik}{likelihood}
+\annotate[yshift=-0.6em]{below,right}{prior}{prior}
+\annotate[yshift=-0.6em]{below,left}{evid}{evidence}
+\vspace{1.6em}
+
+% =====================================================================
+\section{Ngoặc chú thích cả cụm, nhãn nhiều dòng}
+\src{synercys (overbrace) → macro mới}
+
+Bên synercys phải viết \verb|\overbrace{...}^{\substack{...}}| ngay trong công thức.
+Giờ chỉ cần chỉ ra node đầu và node cuối, màu lấy theo node đầu.
+
+\vspace{2.6em}
+\begin{equation*}
+  \mathrm{Attention}(Q,K,V) =
+  \eqnmark[apBlue]{sm}{\mathrm{softmax}}
+  \biggl(
+     \frac{\eqnmarkbox[apOrange]{q}{Q}\,\eqnmarkbox[apOrange]{kt}{K^{\top}}}
+          {\eqnmarkbox[apGreen]{dk}{\sqrt{d_k}}}
+  \eqnmark[apBlue]{rp}{\biggr)}
+  \eqnmarkbox[apPurple]{v}{V}
+\end{equation*}
+\annotatetwo[yshift=1.2em]{above}{q}{kt}{độ tương đồng query–key}
+\annotatebrace{below}{sm}{rp}{ma trận trọng số attention\\(mỗi hàng cộng lại = 1)}
+\annotatecurve[bend left=35]{dk}{east}{3.6cm,-0.4cm}{chống softmax bão hòa\\khi $d_k$ lớn}
+\annotateat{v}{north}{1.3cm,1.4em}{values}
+\vspace{4.2em}
+
+% =====================================================================
+\section{Nhãn đặt tự do (né chồng chéo)}
+\src{synercys: \texttt{++(dx,dy)} → \texttt{\textbackslash annotateat}}
+
+Đặt nhãn sang hẳn phía bên kia, mũi tên gấp khúc tự nối tới cạnh gần nhất của nhãn.
+Đây là cách synercys xử lý công thức đông term.
+
+\vspace{2.6em}
+\begin{equation*}
+  X_i = \frac{1}{\sum_{i=1}^{\eqnmarkbox[apPurple]{n}{N}}
+               \sum_{j=1}^{\eqnmarkbox[apBlue]{mi}{M_i}}
+               \tfrac{\eqnmarkbox[apVermilion]{lij}{l_i^j}}{\eqnmarkbox[apGreen]{lmax}{l^{\max}}}}
+\end{equation*}
+\annotateat{n}{north}{-2.2cm,1.6em}{số đối tượng}
+\annotateat{mi}{north}{2.6cm,2.4em}{số đối tượng khác}
+\annotateat{lij}{north}{2.4cm,1.0em}{kích thước service thứ $j$}
+\annotateat{lmax}{south}{-2.6cm,-1.6em}{kích thước tối đa}
+\vspace{2.6em}
+
+% =====================================================================
+\section{Khung nhóm + văn bản cùng màu}
+\src{mới (cảm hứng Stuart Riffle)}
+
+\vspace{2.4em}
+\begin{equation*}
+  \eqnmarkbox[apBlue]{Xk}{X_k}
+  = \eqnmark[apVermilion]{sum}{\sum_{n=0}^{N-1}}
+    \eqnmarkbox[apGreen]{xn}{x_n}\;\;
+    \eqnmark[apPurple]{e}{e^{-i 2\pi}}
+    \eqnmarkboxdark[apOrange]{k}{k}\,
+    \eqnmark[apPurple]{nN}{\tfrac{n}{N}}
+\end{equation*}
+\annotategroup[apPurple]{e,k,nN}{above}{quay quanh vòng tròn}
+\vspace{1.2em}
+
+Để tìm \eqnterm{Xk}{năng lượng tại tần số $k$},
+\eqnterm{e}{quay tín hiệu quanh vòng tròn} với \eqnterm{k}{tốc độ $k$}
+rồi \eqnterm{sum}{lấy trung bình} các \eqnterm{xn}{điểm mẫu} dọc theo đường đi.
+
+\textit{Ghi chú:} \verb|\eqnmarkboxdark| cho nền đậm (lấy từ \verb|\highlightdark| của synercys).
+
+% =====================================================================
+\section{Fix spacing cho quan hệ}
+\src{known issue của \texttt{st-{}-} → \texttt{\textbackslash eqnmarkrel}}
+
+\vspace{2.2em}
+\begin{equation*}
+  \Pr[\eqnmarkbox[apVermilion]{X}{\mathcal{X}(\cdot)} \in \eqnmarkbox[apBlue]{S}{\mathcal{S}}]
+  \eqnmarkrel[apGreen]{leq}{\leq}
+  e^{\epsilon}\cdot \Pr[\mathcal{X}'(\cdot)\in \mathcal{S}]
+\end{equation*}
+\annotate[yshift=1em]{above,left}{X}{system state}
+\annotate[yshift=-1em]{below,right}{S}{$\mathcal{S}\subseteq\mathrm{Range}(\mathcal{X})$}
+\annotate[yshift=1em]{above,right}{leq}{bọc \texttt{\textbackslash mathrel} $\Rightarrow$ khoảng cách đúng}
+\vspace{1.4em}
+
+% =====================================================================
+\section{Layout: hai công thức cạnh nhau (minipage)}
+\src{synercys}
+
+\noindent
+\begin{minipage}[t]{0.48\linewidth}
+  \vspace{2.4em}
+  \[
+    \lap(x \mid \eqnmarkbox[apVermilion]{mu}{\mu}, \eqnmarkbox[apBlue]{b}{b})
+     = \frac{1}{2b}\exp\!\Big(-\frac{|x-\mu|}{b}\Big)
+  \]
+  \annotate[yshift=1em]{above,right}{mu}{location (mean)}
+  \annotate[yshift=-0.8em]{below,right}{b}{scale $b>0$}
+  \vspace{1.4em}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.48\linewidth}
+  \vspace{2.4em}
+  \[
+    \eqnmarkbox[apGreen]{loss}{\mathcal{L}}
+    = -\sum_i \eqnmark[apBlue]{y}{y_i}\log \eqnmark[apOrange]{yhat}{\hat y_i}
+  \]
+  \annotate[yshift=1em]{above,left}{loss}{cross-entropy}
+  \annotate[yshift=-0.8em]{below,left}{y}{nhãn thật}
+  \annotate[yshift=1em]{above,right}{yhat}{dự đoán}
+  \vspace{1.4em}
+\end{minipage}
+
+\end{document}
